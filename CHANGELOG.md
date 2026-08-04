@@ -6,6 +6,28 @@ project does not yet follow strict SemVer pre-1.0.
 
 ## [Unreleased]
 
+## [0.4.0] - Discoverability
+
+### Added
+
+- `mcp_server/server.py`: MCP server exposing `generate_windows_branding`
+  and `list_branding_targets` as native tools to any MCP-aware agent.
+  See `docs/adr/ADR-004-mcp-server-for-discovery.md`.
+- `branding_gen.run_manifest(manifest, base_dir, output_dir)`: new
+  programmatic entry point taking an in-memory manifest dict (no
+  manifest.json file needed). `run()` is now a thin wrapper over it.
+- 4 new MCP server smoke tests (27 total across both test files),
+  exercising the actual `call_tool` path, not just the underlying
+  Python function.
+- GitHub repo description and discoverability topics
+  (`claude-skill`, `mcp`, `ai-agent-skill`, `windows`, etc.).
+
+### Changed
+
+- `README.md`: documents MCP registration as the primary path for
+  MCP-aware agents, `skill/SKILL.md` as the fallback for agents
+  without MCP support.
+
 ## [0.3.0] - Toolkit-adjacent features
 
 ### Added

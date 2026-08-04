@@ -1,12 +1,12 @@
 # Roadmap
 
-## v0.1 — Foundation Release (current)
+## v0.1 — Foundation Release (shipped)
 
 - [x] Repository scaffolding and governance docs
 - [x] `schema/manifest.schema.json` v1
 - [x] `skill/SKILL.md` — agent-agnostic instruction surface
 - [x] `scripts/branding_gen.py` — ICO + Store tile + favicon generation
-- [ ] First tagged release, published to GitHub
+- [x] First tagged release, published to GitHub
 
 ## v0.2 — Hardening (shipped)
 
@@ -29,6 +29,24 @@
       packaged via `pyproject.toml`, without changing how agents
       invoke the script directly (`python scripts/branding_gen.py ...`
       still works with zero install)
+
+## v0.4 — Discoverability (shipped)
+
+The skill being *usable* (v0.1-v0.3) turned out not to be the same
+problem as the skill being *discoverable* — nothing made an agent or
+a person aware this repo existed short of already having the link.
+
+- [x] MCP server (`mcp_server/server.py`): exposes
+      `generate_windows_branding` and `list_branding_targets` as
+      native tools to any MCP-aware agent (Claude Code, Claude
+      Desktop, others) — no `SKILL.md` reading required. See
+      [ADR-004](docs/adr/ADR-004-mcp-server-for-discovery.md).
+- [x] GitHub repo description + topics (`claude-skill`, `mcp`,
+      `ai-agent-skill`, etc.) for search discoverability.
+- [ ] PyPI publication (`pip install windows-application-branding-skill`)
+      — deliberately not done automatically; claiming a PyPI package
+      name is a one-way action, done only with explicit user
+      confirmation at publish time.
 
 ## v1.0 — Windows Developer AI Toolkit (out of this repo's scope)
 

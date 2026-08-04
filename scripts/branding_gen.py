@@ -162,8 +162,8 @@ def rasterize_svg(image_path: Path, render_size: int) -> Image.Image:
     return Image.open(io.BytesIO(png_bytes))
 
 
-def load_source_image(manifest_path: Path, manifest: dict, warnings: list) -> Image.Image:
-    image_path = (manifest_path.parent / manifest["source"]["image"]).resolve()
+def load_source_image(base_dir: Path, manifest: dict, warnings: list) -> Image.Image:
+    image_path = (base_dir / manifest["source"]["image"]).resolve()
     if not image_path.is_file():
         raise ManifestError(f"source image not found: {image_path}", field="source.image")
 
@@ -295,10 +295,17 @@ TARGET_GENERATORS = {
 TARGET_ORDER = ["store-tiles", "ico", "favicon", "icns", "appx-manifest"]
 
 
-def run(manifest_path: Path, output_dir: Path) -> dict:
+def run_manifest(manifest: dict, base_dir: Path, output_dir: Path) -> dict:
+    """Generate branding assets for an already-loaded, already-validated-on-call manifest.
+
+    `base_dir` is what `source.image` is resolved relative to. This is
+    the programmatic entry point used by both `run()` (CLI/file-based)
+    and the MCP server (in-memory manifest, no manifest.json on disk).
+    """
+    validate_manifest(manifest)
+
     warnings: list[str] = []
-    manifest = load_manifest(manifest_path)
-    img = load_source_image(manifest_path, manifest, warnings)
+    img = load_source_image(base_dir, manifest, warnings)
     img = apply_padding(img, manifest.get("options", {}))
 
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -320,6 +327,11 @@ def run(manifest_path: Path, output_dir: Path) -> dict:
         json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8"
     )
     return report
+
+
+def run(manifest_path: Path, output_dir: Path) -> dict:
+    manifest = load_manifest(manifest_path)
+    return run_manifest(manifest, manifest_path.parent, output_dir)
 
 
 def main(argv: list[str]) -> int:

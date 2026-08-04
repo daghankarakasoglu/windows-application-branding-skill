@@ -143,9 +143,23 @@ Full design: [RFC-004](../docs/rfc/RFC-004-brand-architect-prompt-builder.md).
    telling the user the task is complete. It lists every file written,
    keyed by target.
 
-4. **Report to the user** which files were generated and where, and
-   surface `output/report.json`'s `warnings` array if non-empty (e.g.
-   a source image smaller than the recommended minimum).
+4. **Package the output as a single zip and give the user a way to
+   get it — always, without waiting to be asked.** Do not just list
+   file names or a server-side path; that isn't something most users
+   can act on directly. Concretely:
+   - If your environment can produce a downloadable link for a file
+     (e.g. a sandboxed code-execution tool that exposes generated
+     files), zip `output/` and provide that single download link.
+     List the individual files too, but the zip is the thing to lead
+     with — don't make the user ask for "one link for everything"
+     themselves.
+   - If you're running locally with direct filesystem access the user
+     already has (e.g. a CLI session on their own machine), the
+     `output_dir` path itself is sufficient — no zip needed, just
+     state the path clearly.
+   - Either way, surface `output/report.json`'s `warnings` array if
+     non-empty (e.g. a source image smaller than the recommended
+     minimum) before declaring the task complete.
 
 ## What each target produces
 

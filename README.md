@@ -40,8 +40,8 @@ asset set plus `report.json` into `examples/output/`.
 Two ways an agent can use this skill:
 
 1. **MCP (recommended for MCP-aware agents — Claude Code, Claude
-   Desktop, others):** register `mcp_server/server.py` as an MCP
-   server and the agent sees `generate_windows_branding`,
+   Desktop, Cursor, Windsurf, and others):** register `mcp_server/server.py`
+   as an MCP server and the agent sees `generate_windows_branding`,
    `list_branding_targets`, and `build_branding_prompt` as native
    tools, no file-reading required.
 
@@ -50,12 +50,38 @@ Two ways an agent can use this skill:
    claude mcp add windows-branding -- python mcp_server/server.py
    ```
 
-   (Substitute the equivalent registration command for other MCP
-   clients.) See [ADR-004](docs/adr/ADR-004-mcp-server-for-discovery.md).
+   Most other MCP clients (Cursor's `.cursor/mcp.json`, Windsurf's
+   `mcp_config.json`, etc.) use the same JSON shape — add an entry
+   like this to whichever config file that client expects:
 
-2. **Read the instructions directly:** [`skill/SKILL.md`](skill/SKILL.md)
-   is the complete, self-contained instruction surface for any agent
-   that can read Markdown and run a script — no MCP support required.
+   ```json
+   {
+     "mcpServers": {
+       "windows-branding": {
+         "command": "python",
+         "args": ["/absolute/path/to/mcp_server/server.py"]
+       }
+     }
+   }
+   ```
+
+   See [ADR-004](docs/adr/ADR-004-mcp-server-for-discovery.md).
+   ChatGPT's MCP/connector support varies by plan and changes often —
+   check OpenAI's current docs; as of this writing it's more reliable
+   for hosted (HTTP) MCP servers than for spawning a local script like
+   this one, so option 2 below is the dependable path for ChatGPT.
+
+2. **No MCP support (e.g. ChatGPT without a working local-MCP
+   connector, or any other agent):** give the agent the repo's files
+   and tell it to read [`skill/SKILL.md`](skill/SKILL.md) and follow
+   it. Concretely for ChatGPT: create a Custom GPT (or use a normal
+   chat with Code Interpreter/Advanced Data Analysis enabled), upload
+   `skill/SKILL.md`, `schema/*.json`, and everything under `scripts/`
+   as files, enable Python code execution, and instruct it: "Read
+   SKILL.md and follow it for any Windows branding asset request."
+   This works with **any** agent that can read text and run Python —
+   that portability is the entire point of
+   [ADR-001](docs/adr/ADR-001-agent-agnostic-skill-format.md).
 
 ## Project layout
 

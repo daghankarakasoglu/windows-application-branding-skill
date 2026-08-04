@@ -1,6 +1,6 @@
 ---
 name: windows-application-branding
-version: 0.6.1
+version: 0.6.2
 description: >
   Turn a source image into a complete, correct set of Windows
   application branding assets — multi-resolution .ico, Windows Store

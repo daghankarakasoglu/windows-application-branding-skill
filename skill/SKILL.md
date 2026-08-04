@@ -1,6 +1,6 @@
 ---
 name: windows-application-branding
-version: 0.2.0
+version: 0.3.0
 description: >
   Turn a source image into a complete, correct set of Windows
   application branding assets — multi-resolution .ico, Windows Store
@@ -70,11 +70,13 @@ an existing image into a spec-correct Windows asset set.
 
 ## What each target produces
 
-| Target         | Output                                                                 |
-|----------------|-------------------------------------------------------------------------|
-| `ico`          | `<appName>.ico` — a single multi-resolution ICO (16, 32, 48, 256px)    |
-| `store-tiles`  | `<appName>-tile-{44,71,150,310}.png` — Windows Store tile sizes         |
-| `favicon`      | `favicon-{16,32,48}.png` and `favicon.ico`                             |
+| Target          | Output                                                                          |
+|-----------------|-----------------------------------------------------------------------------------|
+| `ico`           | `<appName>.ico` — a single multi-resolution ICO (16, 32, 48, 256px)             |
+| `store-tiles`   | `<appName>-tile-{44,71,150,310}.png` — Windows Store tile sizes                  |
+| `favicon`       | `favicon-{16,32,48}.png` and `favicon.ico`                                      |
+| `icns`          | `<appName>.icns` — multi-resolution macOS icon (16, 32, 128, 256, 512px)         |
+| `appx-manifest` | `<appName>.VisualElements.xml` — a `<uap:VisualElements>` fragment referencing the `store-tiles` output. **Requires `store-tiles` also in `targets`.** See [RFC-002](../docs/rfc/RFC-002-appx-manifest-fragment.md). |
 
 ## Error handling
 

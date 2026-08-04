@@ -14,10 +14,22 @@ Toolkit** — see [VISION.md](VISION.md).
 
 ## Quick start
 
+Run directly, no install needed (this is what AI agents do):
+
 ```bash
 pip install -r scripts/requirements.txt
 python scripts/branding_gen.py examples/manifest.json examples/output
 ```
+
+Or install it as a CLI tool:
+
+```bash
+pip install .
+branding-gen examples/manifest.json examples/output
+```
+
+For SVG source images, install the optional extra instead:
+`pip install ".[svg]"` or `pip install -r scripts/requirements-svg.txt`.
 
 This reads [`examples/manifest.json`](examples/manifest.json), processes
 [`examples/input/logo.png`](examples/input/logo.png), and writes a full

@@ -153,6 +153,47 @@ def test_padding_option_grows_canvas() -> None:
         assert img.size == (48, 48)
 
 
+def test_icns_target_produces_all_sizes() -> None:
+    tmp_path = _tmp()
+    _run(tmp_path, _base_manifest(targets=["icns"]))
+    icns_path = tmp_path / "output" / "TestApp.icns"
+    assert icns_path.is_file()
+    with Image.open(icns_path) as icns:
+        # Pillow reports ICNS sizes as (w, h, scale) triples, unlike ICO's (w, h) pairs.
+        produced_wh = {(w, h) for (w, h, *_rest) in icns.info["sizes"]}
+        assert produced_wh >= {(s, s) for s in branding_gen.ICNS_SIZES}
+
+
+def test_appx_manifest_requires_store_tiles_in_targets() -> None:
+    try:
+        branding_gen.validate_manifest(_base_manifest(targets=["appx-manifest"]))
+    except branding_gen.ManifestError as exc:
+        assert exc.field == "targets"
+        return
+    raise AssertionError("expected ManifestError when appx-manifest is requested alone")
+
+
+def test_appx_manifest_generates_fragment_referencing_tiles() -> None:
+    tmp_path = _tmp()
+    _run(tmp_path, _base_manifest(targets=["appx-manifest", "store-tiles"]))
+    fragment_path = tmp_path / "output" / "TestApp.VisualElements.xml"
+    assert fragment_path.is_file()
+    fragment = fragment_path.read_text(encoding="utf-8")
+    assert "TestApp-tile-150.png" in fragment
+    assert "TestApp-tile-44.png" in fragment
+    assert "uap:VisualElements" in fragment
+
+
+def test_appx_manifest_runs_after_store_tiles_regardless_of_target_order() -> None:
+    tmp_path = _tmp()
+    # appx-manifest listed *before* store-tiles in the manifest — engine
+    # must still generate store-tiles first so the fragment is valid.
+    report = _run(tmp_path, _base_manifest(targets=["appx-manifest", "store-tiles"]))
+    assert set(report["produced"].keys()) == {"appx-manifest", "store-tiles"}
+    for size in branding_gen.STORE_TILE_SIZES:
+        assert (tmp_path / "output" / f"TestApp-tile-{size}.png").is_file()
+
+
 def test_svg_source_rasterizes_when_cairosvg_available() -> None:
     try:
         import cairosvg  # noqa: F401
@@ -253,6 +294,10 @@ ALL_TESTS = [
     test_non_square_source_is_padded_to_square,
     test_rgb_source_is_converted_to_rgba,
     test_padding_option_grows_canvas,
+    test_icns_target_produces_all_sizes,
+    test_appx_manifest_requires_store_tiles_in_targets,
+    test_appx_manifest_generates_fragment_referencing_tiles,
+    test_appx_manifest_runs_after_store_tiles_regardless_of_target_order,
     test_svg_source_rasterizes_when_cairosvg_available,
     test_unknown_target_is_rejected,
     test_missing_schema_version_is_rejected,

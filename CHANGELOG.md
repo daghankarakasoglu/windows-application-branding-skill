@@ -6,6 +6,26 @@ project does not yet follow strict SemVer pre-1.0.
 
 ## [Unreleased]
 
+## [0.3.0] - Toolkit-adjacent features
+
+### Added
+
+- `appx-manifest` target: generates `<appName>.VisualElements.xml`, a
+  `<uap:VisualElements>` fragment wired to the `store-tiles` output.
+  Requires `store-tiles` also in `targets` (validated, clear error if
+  missing). See `docs/rfc/RFC-002-appx-manifest-fragment.md`.
+- `icns` target: `<appName>.icns`, a multi-resolution macOS icon
+  (16/32/128/256/512px) via Pillow's native ICNS writer.
+- Target execution now runs in a fixed dependency-safe order
+  (`store-tiles` before `appx-manifest`) regardless of the order
+  they're listed in the manifest's `targets` array.
+- `pyproject.toml`: `pip install .` now provides a `branding-gen`
+  console command. Direct invocation
+  (`python scripts/branding_gen.py ...`) is unchanged and still needs
+  no install — this is additive, for human/non-agent use.
+- 4 new tests (icns output, appx-manifest dependency validation,
+  fragment content, and out-of-order target execution) — 23 total.
+
 ## [0.2.0] - Hardening
 
 ### Added

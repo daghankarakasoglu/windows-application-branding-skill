@@ -5,9 +5,9 @@ Usage:
     python branding_gen.py <manifest.json> <output_dir>
 
 Reads a manifest validated against ../schema/manifest.schema.json,
-loads the source image, and writes the requested Windows branding
-targets (ico / store-tiles / favicon) into <output_dir>, along with a
-report.json listing every file produced.
+loads the source image, and writes the requested branding targets
+(ico / store-tiles / favicon / icns / appx-manifest) into
+<output_dir>, along with a report.json listing every file produced.
 """
 from __future__ import annotations
 
@@ -18,13 +18,14 @@ from pathlib import Path
 from PIL import Image
 
 SCHEMA_VERSION = 1
-VALID_TARGETS = {"ico", "store-tiles", "favicon"}
+VALID_TARGETS = {"ico", "store-tiles", "favicon", "appx-manifest", "icns"}
 RECOMMENDED_MIN_SIZE = 512
 DEFAULT_SVG_RENDER_SIZE = 1024
 
 ICO_SIZES = [16, 32, 48, 256]
 STORE_TILE_SIZES = [44, 71, 150, 310]
 FAVICON_SIZES = [16, 32, 48]
+ICNS_SIZES = [16, 32, 128, 256, 512]
 
 
 class ManifestError(ValueError):
@@ -106,6 +107,13 @@ def validate_manifest(manifest: dict) -> None:
     if unknown:
         raise ManifestError(
             f"unknown target(s) {unknown}; valid targets are {sorted(VALID_TARGETS)}",
+            field="targets",
+        )
+
+    if "appx-manifest" in targets and "store-tiles" not in targets:
+        raise ManifestError(
+            "'appx-manifest' requires 'store-tiles' to also be in targets, "
+            "since the generated fragment references the Store tile files",
             field="targets",
         )
 
@@ -248,11 +256,43 @@ def generate_favicon(img: Image.Image, app_name: str, output_dir: Path, produced
     produced["favicon"] = files
 
 
+def generate_icns(img: Image.Image, app_name: str, output_dir: Path, produced: dict) -> None:
+    out_path = output_dir / f"{app_name}.icns"
+    largest = render_square(img, max(ICNS_SIZES))
+    largest.save(out_path, format="ICNS", sizes=[(s, s) for s in ICNS_SIZES])
+    produced["icns"] = [str(out_path.relative_to(output_dir))]
+
+
+def generate_appx_manifest(img: Image.Image, app_name: str, output_dir: Path, produced: dict) -> None:
+    # Requires store-tiles to have already run — enforced in validate_manifest
+    # and in TARGET_ORDER below. See docs/rfc/RFC-002-appx-manifest-fragment.md.
+    tile = lambda size: f"Assets\\{app_name}-tile-{size}.png"  # noqa: E731
+    fragment = f"""<uap:VisualElements
+    DisplayName="{app_name}"
+    Square150x150Logo="{tile(150)}"
+    Square44x44Logo="{tile(44)}"
+    Description="{app_name}"
+    BackgroundColor="transparent">
+  <uap:DefaultTile Wide310x150Logo="{tile(310)}" Square71x71Logo="{tile(71)}" />
+</uap:VisualElements>
+"""
+    out_path = output_dir / f"{app_name}.VisualElements.xml"
+    out_path.write_text(fragment, encoding="utf-8")
+    produced["appx-manifest"] = [str(out_path.relative_to(output_dir))]
+
+
 TARGET_GENERATORS = {
     "ico": generate_ico,
     "store-tiles": generate_store_tiles,
     "favicon": generate_favicon,
+    "icns": generate_icns,
+    "appx-manifest": generate_appx_manifest,
 }
+
+# appx-manifest reads produced["store-tiles"] indirectly (via the file
+# names it references), so store-tiles must run first regardless of the
+# order targets were listed in the manifest.
+TARGET_ORDER = ["store-tiles", "ico", "favicon", "icns", "appx-manifest"]
 
 
 def run(manifest_path: Path, output_dir: Path) -> dict:
@@ -265,8 +305,10 @@ def run(manifest_path: Path, output_dir: Path) -> dict:
 
     produced: dict = {}
     app_name = manifest["appName"]
-    for target in manifest["targets"]:
-        TARGET_GENERATORS[target](img, app_name, output_dir, produced)
+    requested = set(manifest["targets"])
+    for target in TARGET_ORDER:
+        if target in requested:
+            TARGET_GENERATORS[target](img, app_name, output_dir, produced)
 
     report = {
         "appName": app_name,
@@ -297,5 +339,10 @@ def main(argv: list[str]) -> int:
     return 0
 
 
-if __name__ == "__main__":
+def cli() -> None:
+    """Entry point for the installed `branding-gen` console script."""
     sys.exit(main(sys.argv))
+
+
+if __name__ == "__main__":
+    cli()

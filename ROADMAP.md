@@ -17,18 +17,42 @@
       to the calling agent
 - [x] Example manifests for common app types (desktop app, UWP, PWA)
 
-## v0.3 — Toolkit expansion
+## v0.3 — Toolkit-adjacent features (shipped)
 
-- [ ] AppxManifest.xml branding fragment generation
-- [ ] macOS `.icns` output target (toolkit stays useful beyond Windows-only agents)
-- [ ] CLI wrapper (`branding-gen` entry point) for non-agent, human use
+- [x] `appx-manifest` target: generates a `<uap:VisualElements>`
+      fragment wired to the `store-tiles` output — see
+      [RFC-002](docs/rfc/RFC-002-appx-manifest-fragment.md)
+- [x] `icns` output target (macOS icon, via Pillow) — this skill's
+      output isn't Windows-exclusive, which helps agents that target
+      multiple platforms from one branding pass
+- [x] CLI wrapper: `pip install .` gives a `branding-gen` command,
+      packaged via `pyproject.toml`, without changing how agents
+      invoke the script directly (`python scripts/branding_gen.py ...`
+      still works with zero install)
 
-## v1.0 — Windows Developer AI Toolkit
+## v1.0 — Windows Developer AI Toolkit (out of this repo's scope)
 
-- [ ] This skill promoted to a module inside the broader toolkit
-- [ ] Shared manifest/schema conventions across sibling skills
-  (packaging, installer scaffolding, signing checklists)
-- [ ] Stable, documented versioning policy across all modules
+This item is intentionally **not** something a single skill repo can
+"finish" — it describes a multi-repo/multi-module toolkit, of which
+this skill is module one. Tracked here so the intent isn't lost, not
+as a checklist this repository will complete on its own:
+
+- [ ] Additional sibling skills (packaging manifest generation,
+  installer scaffolding, code-signing checklists) as separate,
+  independently versioned repositories following the same
+  agent-agnostic pattern established in
+  [ADR-001](docs/adr/ADR-001-agent-agnostic-skill-format.md)
+- [ ] A shared manifest/schema convention document that sibling
+  skills opt into (this repo's `schema/manifest.schema.json` is the
+  first concrete example, not yet a cross-project standard)
+- [ ] A toolkit-level index/README linking the sibling skill repos
+  together once more than one exists
+
+**Current status of this repo (windows-application-branding-skill):**
+feature-complete through v0.3 — ICO, Store tiles, favicon, ICNS,
+AppxManifest fragment, SVG source, CLI. Further work here is
+maintenance/hardening (v0.2's test coverage, v0.3's target set)
+rather than net-new v1.0-scale scope.
 
 Dates are intentionally omitted — this roadmap tracks sequence and
 scope, not deadlines. See [CHANGELOG.md](CHANGELOG.md) for what has

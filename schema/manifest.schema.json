@@ -42,9 +42,9 @@
       "uniqueItems": true,
       "items": {
         "type": "string",
-        "enum": ["ico", "store-tiles", "favicon"]
+        "enum": ["ico", "store-tiles", "favicon", "appx-manifest", "icns"]
       },
-      "description": "Which output categories to produce."
+      "description": "Which output categories to produce. \"appx-manifest\" requires \"store-tiles\" to also be present."
     },
     "options": {
       "type": "object",

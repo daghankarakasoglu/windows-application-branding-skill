@@ -30,6 +30,9 @@ INCLUDE = [
     "scripts/prompt_builder.py",
     "scripts/requirements.txt",
     "scripts/requirements-svg.txt",
+    "mcp_server/server.py",
+    "mcp_server/requirements.txt",
+    "integrations",
     "docs/adr",
     "docs/rfc",
     "ARCHITECTURE.md",
@@ -39,9 +42,9 @@ INCLUDE = [
 BUNDLE_README = """\
 # Windows Application Branding Skill — standalone bundle
 
-This is a self-contained copy of the skill for agents that can't
-clone the GitHub repo directly (e.g. a ChatGPT Custom GPT's Knowledge
-files, or any sandbox without internet access).
+A self-contained copy of the skill for agents that can't clone the
+GitHub repo directly (e.g. a ChatGPT Custom GPT's Knowledge files, or
+any sandbox without internet access).
 
 ## Setup (ChatGPT Custom GPT / Advanced Data Analysis)
 
@@ -52,15 +55,24 @@ files, or any sandbox without internet access).
 3. Set custom instructions to: "Read skill/SKILL.md and follow it for
    any Windows/macOS/web application branding or icon request."
 
-## Setup (any agent with a shell)
+## Setup (any agent with a shell, no MCP)
 
 Extract this zip anywhere and point the agent at `skill/SKILL.md` —
-same as using the full repo, just without git history or examples/.
+same as using the full repo, just without git history/tests/examples.
+
+## Setup (MCP-capable agents — VS Code/Copilot, Codex CLI, ZCode,
+## Claude Code, and other MCP clients)
+
+This bundle includes `mcp_server/server.py` and ready-made config
+snippets under `integrations/<agent>/` for the most common clients.
+Each `integrations/<agent>/README.md` has the exact steps for that
+client. See `integrations/README.md` for the full list and which ones
+are confirmed against that client's own documentation vs. best-effort.
 
 ## Full project
 
-Source, tests, examples, and the MCP server (not included in this
-minimal bundle) are at:
+Source, tests, and examples (not included in this minimal bundle) are
+at:
 https://github.com/daghankarakasoglu/windows-application-branding-skill
 """
 

@@ -1,0 +1,3 @@
+[mcp_servers.windows-branding]
+command = "python"
+args = ["/absolute/path/to/mcp_server/server.py"]

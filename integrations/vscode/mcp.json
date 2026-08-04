@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "windows-branding": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["${workspaceFolder}/mcp_server/server.py"]
+    }
+  }
+}

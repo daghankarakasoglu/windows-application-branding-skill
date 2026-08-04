@@ -6,6 +6,30 @@ project does not yet follow strict SemVer pre-1.0.
 
 ## [Unreleased]
 
+## [0.7.0] - Per-agent integration templates
+
+### Added
+
+- `integrations/`: ready-made, verified MCP config for Claude Code,
+  VS Code/GitHub Copilot Chat, Codex CLI, and ZCode (z.ai) — each
+  checked against that client's own official documentation, not
+  guessed. Claude Code's is additionally verified by actually
+  registering and connecting the server during development.
+- `integrations/README.md` documents confidence level per client and
+  explicitly notes Antigravity is not covered: its MCP config format
+  couldn't be verified against current official docs, and a wrong
+  config is worse than none.
+- `scripts/make_bundle.py` now includes `mcp_server/` and
+  `integrations/` in the standalone zip, so agents using the bundle
+  can also register the MCP server, not just the file-based
+  `SKILL.md` path. Verified end-to-end: extracted the rebuilt bundle
+  in isolation and ran the MCP server's actual tool-call path
+  (`build_branding_prompt`) from inside it, invoked the same way a
+  real MCP client would (`python .../mcp_server/server.py`).
+- `README.md`: per-agent setup table linking to `integrations/`.
+
+## [0.6.2] - Standalone bundle for git-less agents
+
 ### Added
 
 - `scripts/make_bundle.py`: builds a self-contained zip

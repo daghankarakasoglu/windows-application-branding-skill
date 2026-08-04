@@ -39,20 +39,28 @@ asset set plus `report.json` into `examples/output/`.
 
 Two ways an agent can use this skill:
 
-1. **MCP (recommended for MCP-aware agents — Claude Code, Claude
-   Desktop, Cursor, Windsurf, and others):** register `mcp_server/server.py`
-   as an MCP server and the agent sees `generate_windows_branding`,
+1. **MCP (recommended for MCP-aware agents):** register
+   `mcp_server/server.py` and the agent sees `generate_windows_branding`,
    `list_branding_targets`, and `build_branding_prompt` as native
-   tools, no file-reading required.
+   tools, no file-reading required. Ready-made config for each client
+   below is in [`integrations/`](integrations/):
+
+   | Agent | Setup |
+   |---|---|
+   | Claude Code | [`integrations/claude-code/`](integrations/claude-code/) |
+   | VS Code / GitHub Copilot Chat | [`integrations/vscode/`](integrations/vscode/) |
+   | Codex CLI (OpenAI/ChatGPT) | [`integrations/codex/`](integrations/codex/) |
+   | ZCode (z.ai) | [`integrations/zcode/`](integrations/zcode/) |
+   | Cursor, Windsurf, other MCP clients | generic snippet below — check that client's docs for the exact config file location |
 
    ```bash
    pip install -r mcp_server/requirements.txt
    claude mcp add windows-branding -- python mcp_server/server.py
    ```
 
-   Most other MCP clients (Cursor's `.cursor/mcp.json`, Windsurf's
-   `mcp_config.json`, etc.) use the same JSON shape — add an entry
-   like this to whichever config file that client expects:
+   Generic snippet for any other MCP client (most use this shape,
+   under either an `mcpServers` or `servers` root key — see
+   [`integrations/README.md`](integrations/README.md)):
 
    ```json
    {
@@ -92,6 +100,7 @@ Two ways an agent can use this skill:
 skill/SKILL.md                  Agent-facing instructions
 skill/localization/              Per-locale UI strings for agent<->user chat
 mcp_server/server.py             MCP server (tool-based discovery)
+integrations/                    Ready-made MCP config per agent (VS Code, Codex, ZCode, ...)
 schema/manifest.schema.json      Asset-generation input contract
 schema/brand_brief.schema.json   Prompt Builder input contract
 scripts/branding_gen.py          Reference engine (Python + Pillow)

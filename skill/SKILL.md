@@ -1,6 +1,6 @@
 ---
 name: windows-application-branding
-version: 0.4.0
+version: 0.5.0
 description: >
   Turn a source image into a complete, correct set of Windows
   application branding assets — multi-resolution .ico, Windows Store
@@ -38,6 +38,35 @@ an existing image into a spec-correct Windows asset set.
   yourself first (this is the reliable fallback) and use that as the
   source instead.
 
+## Talking to the user in their own language
+
+Before asking the user anything, determine their language (detect it
+from how they're writing to you, or ask). Load
+`skill/localization/<language>.json` — e.g. `tr-TR.json` for Turkish —
+and use *those* strings for every question and status message you
+show the user (app name prompt, target choices, "done"/"warning"
+messages). If no file exists for their language, fall back to
+`skill/localization/en-US.json`. If a specific key is missing from
+their locale file, fall back to that one key's English value rather
+than the whole file. Full format and fallback rules:
+[RFC-003](../docs/rfc/RFC-003-localization-file-format.md).
+
+This localization layer governs **only how you talk to the user** —
+it has no effect on the manifest, the generated files, or the engine,
+which are language-independent by design (see
+[ADR-006](../docs/adr/ADR-006-localization-layer.md)). Record the
+user's language in the manifest's optional `language` field (BCP-47,
+e.g. `"tr-TR"`) purely so a future step of the pipeline can know it —
+the engine itself ignores this field.
+
+**Important — this does not apply to AI image-generation prompts.**
+If you generate source artwork yourself (a separate step from this
+skill — see "When to use this skill" above), the prompt you send to
+an image model must always be in English, regardless of what language
+you're speaking with the user in. See
+[ADR-007](../docs/adr/ADR-007-prompt-language.md). The user never
+sees this prompt; do not ask them to write or approve it.
+
 ## How to use it
 
 1. **Write a manifest** as a JSON file that validates against
@@ -50,7 +79,8 @@ an existing image into a spec-correct Windows asset set.
      "schemaVersion": 1,
      "appName": "MyApp",
      "source": { "image": "input/logo.png" },
-     "targets": ["ico", "store-tiles", "favicon"]
+     "targets": ["ico", "store-tiles", "favicon"],
+     "language": "en-US"
    }
    ```
 

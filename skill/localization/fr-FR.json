@@ -1,0 +1,16 @@
+{
+  "promptAppName": "Quel est le nom de votre application ?",
+  "promptSourceImage": "Chemin de votre logo/icône source (PNG, JPEG ou SVG) :",
+  "promptTargets": "De quels types de ressources avez-vous besoin ?",
+  "targetIco": "Icône d'application de bureau (.ico)",
+  "targetStoreTiles": "Tuiles Windows Store",
+  "targetFavicon": "Favicon de site web/PWA",
+  "targetIcns": "Icône d'application macOS (.icns)",
+  "targetAppxManifest": "Fragment de manifeste de paquet UWP/MSIX",
+  "promptBackground": "Couleur d'arrière-plan (laisser vide pour transparent) :",
+  "promptPadding": "Quelle marge autour de l'icône ? (0-0.4)",
+  "messageGenerating": "Génération de vos ressources de marque Windows...",
+  "messageDone": "Terminé ! Les fichiers ont été écrits dans : {outputDir}",
+  "messageWarning": "Avertissement :",
+  "messageError": "Erreur :"
+}

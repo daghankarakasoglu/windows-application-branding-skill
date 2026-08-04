@@ -59,6 +59,31 @@ execution environments — see
 A minimal manifest and expected output listing, used both as
 documentation and as a smoke test fixture.
 
+### 5. `mcp_server/server.py` — tool-based discovery
+
+An MCP server exposing the same engine as native tools
+(`generate_windows_branding`, `list_branding_targets`) to any
+MCP-aware agent, so the skill can be discovered and called without an
+agent reading `SKILL.md` first. Thin layer only — it builds an
+in-memory manifest and calls `branding_gen.run_manifest()` directly.
+See [ADR-004](docs/adr/ADR-004-mcp-server-for-discovery.md).
+
+### 6. `skill/localization/` — user-facing strings
+
+Flat per-locale JSON files (`en-US.json`, `tr-TR.json`, ...) an agent
+uses to talk to a human user in their own language while collecting
+manifest inputs. Read by the *agent*, never by `branding_gen.py` or
+the MCP server — asset generation itself has no language. See
+[ADR-006](docs/adr/ADR-006-localization-layer.md) and
+[RFC-003](docs/rfc/RFC-003-localization-file-format.md).
+
+This is a different concern from the *language of the repository
+itself* (English, always — [ADR-005](docs/adr/ADR-005-repository-language.md))
+and from the *language of AI image-generation prompts* (English,
+always, regardless of what language the agent used with the user —
+[ADR-007](docs/adr/ADR-007-prompt-language.md), for the not-yet-built
+Brand Architect/Prompt Builder pipeline described there).
+
 ## Extensibility
 
 New output categories (e.g. macOS `.icns`, Linux desktop icon sets)

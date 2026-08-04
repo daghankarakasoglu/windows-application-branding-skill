@@ -48,6 +48,53 @@ a person aware this repo existed short of already having the link.
       name is a one-way action, done only with explicit user
       confirmation at publish time.
 
+## v0.5 — Localization layer (shipped)
+
+Separates three distinct "language" questions that were previously
+conflated: the language of the repository itself, the language an
+agent uses to talk to a human user, and the language of AI
+image-generation prompts. Recorded as ADRs *before* the parts that
+don't exist yet (prompt building) are implemented, specifically so
+that later work doesn't silently default to the wrong answer.
+
+- [x] [ADR-005](docs/adr/ADR-005-repository-language.md) — repository
+      language is English, always (codifies existing practice)
+- [x] [ADR-006](docs/adr/ADR-006-localization-layer.md) +
+      [RFC-003](docs/rfc/RFC-003-localization-file-format.md) —
+      `skill/localization/*.json`, a per-locale UI string layer an
+      agent uses when talking to the user. Ships with `en-US`,
+      `tr-TR`, `de-DE`, `fr-FR`.
+- [x] [ADR-007](docs/adr/ADR-007-prompt-language.md) — AI
+      image-generation prompts are always English regardless of the
+      user's language, decided ahead of building the pipeline that
+      needs it (see v0.6 below)
+- [x] `language` field added to the manifest schema (optional,
+      BCP-47, default `en-US`) — recorded for future use, the engine
+      itself ignores it; asset generation stays language-independent
+- [x] `tests/test_localization.py` — every locale file must match
+      `en-US.json`'s key set exactly (5 tests, 34 total across the repo)
+
+## v0.6 — Brand Architect / Prompt Builder pipeline (not started)
+
+The part of the original vision this repo does not implement yet:
+letting an agent generate source artwork itself via an AI image
+model, instead of requiring the user to supply a source image.
+
+```
+User (any language)
+  -> Localization Layer (v0.5, shipped)
+  -> Brand Architect   (interprets intent into structured fields)
+  -> Prompt Builder    (always emits English — ADR-007, shipped as a rule)
+  -> Image Provider    (GPT Image / Gemini / Ideogram / Recraft / ...)
+  -> branding_gen engine (v0.1-v0.4, shipped)
+```
+
+This needs its own RFC before implementation — it involves real
+provider-integration decisions (which providers, API cost/auth
+handling, prompt templates, how a "brand style" is represented as
+structured data) that shouldn't be assumed. Not started; tracked here
+so the vision from the original design conversation isn't lost.
+
 ## v1.0 — Windows Developer AI Toolkit (out of this repo's scope)
 
 This item is intentionally **not** something a single skill repo can
@@ -67,10 +114,10 @@ as a checklist this repository will complete on its own:
   together once more than one exists
 
 **Current status of this repo (windows-application-branding-skill):**
-feature-complete through v0.3 — ICO, Store tiles, favicon, ICNS,
-AppxManifest fragment, SVG source, CLI. Further work here is
-maintenance/hardening (v0.2's test coverage, v0.3's target set)
-rather than net-new v1.0-scale scope.
+feature-complete through v0.5 — ICO, Store tiles, favicon, ICNS,
+AppxManifest fragment, SVG source, CLI, MCP server, localization
+layer. v0.6 (Brand Architect/Prompt Builder) is the next real
+expansion in scope; v1.0 above is a separate, multi-repo horizon.
 
 Dates are intentionally omitted — this roadmap tracks sequence and
 scope, not deadlines. See [CHANGELOG.md](CHANGELOG.md) for what has

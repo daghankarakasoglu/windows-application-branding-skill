@@ -66,6 +66,7 @@ def generate_windows_branding(
     background: str = "transparent",
     padding: float = 0.0,
     svg_render_size: int = 1024,
+    language: str = "en-US",
 ) -> dict[str, Any]:
     """Generate Windows/macOS/web branding assets from a source image.
 
@@ -78,6 +79,9 @@ def generate_windows_branding(
         background: "transparent" or a hex color, used when padding requires a fill.
         padding: Fractional padding (0-0.4) added around the source image.
         svg_render_size: Rasterization size (px) if source_image is an SVG.
+        language: BCP-47 tag (e.g. "tr-TR") recording what language you're
+            talking to the user in — see skill/localization/. Does not affect
+            generated files; the engine is language-independent.
 
     Returns:
         A report dict: {appName, schemaVersion, produced: {target: [files]}, warnings: [...]}.
@@ -90,6 +94,7 @@ def generate_windows_branding(
         "source": {"image": source_image, "svgRenderSize": svg_render_size},
         "targets": targets,
         "options": {"background": background, "padding": padding},
+        "language": language,
     }
 
     try:

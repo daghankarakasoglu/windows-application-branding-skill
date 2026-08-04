@@ -270,6 +270,15 @@ def test_svg_render_size_out_of_range_is_rejected() -> None:
     )
 
 
+def test_valid_language_tag_is_accepted() -> None:
+    # Should not raise.
+    branding_gen.validate_manifest(_base_manifest(language="tr-TR"))
+
+
+def test_malformed_language_tag_is_rejected() -> None:
+    _expect_manifest_error(_base_manifest(language="turkish"), "language")
+
+
 def test_nonexistent_source_file_raises_clean_error() -> None:
     tmp_path = _tmp()
     manifest_path = tmp_path / "manifest.json"
@@ -307,6 +316,8 @@ ALL_TESTS = [
     test_empty_targets_array_is_rejected,
     test_padding_out_of_range_is_rejected,
     test_svg_render_size_out_of_range_is_rejected,
+    test_valid_language_tag_is_accepted,
+    test_malformed_language_tag_is_rejected,
     test_nonexistent_source_file_raises_clean_error,
 ]
 

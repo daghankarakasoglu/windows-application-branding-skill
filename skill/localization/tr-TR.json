@@ -1,0 +1,16 @@
+{
+  "promptAppName": "Uygulamanızın adı nedir?",
+  "promptSourceImage": "Kaynak logo/ikon görselinin yolu (PNG, JPEG veya SVG):",
+  "promptTargets": "Hangi varlık türlerine ihtiyacınız var?",
+  "targetIco": "Masaüstü uygulama simgesi (.ico)",
+  "targetStoreTiles": "Windows Store kutucukları",
+  "targetFavicon": "Web sitesi/PWA favicon'u",
+  "targetIcns": "macOS uygulama simgesi (.icns)",
+  "targetAppxManifest": "UWP/MSIX paket manifesti parçası",
+  "promptBackground": "Arka plan rengi (şeffaf için boş bırakın):",
+  "promptPadding": "Simge etrafında ne kadar boşluk olsun? (0-0.4)",
+  "messageGenerating": "Windows marka varlıklarınız oluşturuluyor...",
+  "messageDone": "Tamamlandı! Dosyalar şuraya yazıldı: {outputDir}",
+  "messageWarning": "Uyarı:",
+  "messageError": "Hata:"
+}

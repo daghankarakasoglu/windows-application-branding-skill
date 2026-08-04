@@ -46,6 +46,12 @@
       },
       "description": "Which output categories to produce. \"appx-manifest\" requires \"store-tiles\" to also be present."
     },
+    "language": {
+      "type": "string",
+      "pattern": "^[a-z]{2}-[A-Z]{2}$",
+      "default": "en-US",
+      "description": "BCP-47 locale tag for the agent's user-facing interaction (see skill/localization/ and docs/adr/ADR-006-localization-layer.md). Has no effect on generated asset files, which are language-independent."
+    },
     "options": {
       "type": "object",
       "additionalProperties": false,

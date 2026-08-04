@@ -1,0 +1,16 @@
+{
+  "promptAppName": "What is your application's name?",
+  "promptSourceImage": "Path to your source logo/icon image (PNG, JPEG, or SVG):",
+  "promptTargets": "Which asset types do you need?",
+  "targetIco": "Desktop app icon (.ico)",
+  "targetStoreTiles": "Windows Store tiles",
+  "targetFavicon": "Website/PWA favicon",
+  "targetIcns": "macOS app icon (.icns)",
+  "targetAppxManifest": "UWP/MSIX package manifest fragment",
+  "promptBackground": "Background color (leave blank for transparent):",
+  "promptPadding": "How much padding around the icon? (0-0.4)",
+  "messageGenerating": "Generating your Windows branding assets...",
+  "messageDone": "Done! Files were written to {outputDir}",
+  "messageWarning": "Warning:",
+  "messageError": "Error:"
+}

@@ -12,10 +12,13 @@ loads the source image, and writes the requested branding targets
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
 from PIL import Image
+
+LANGUAGE_PATTERN = re.compile(r"^[a-z]{2}-[A-Z]{2}$")
 
 SCHEMA_VERSION = 1
 VALID_TARGETS = {"ico", "store-tiles", "favicon", "appx-manifest", "icns"}
@@ -116,6 +119,13 @@ def validate_manifest(manifest: dict) -> None:
             "since the generated fragment references the Store tile files",
             field="targets",
         )
+
+    if "language" in manifest:
+        language = manifest["language"]
+        if not isinstance(language, str) or not LANGUAGE_PATTERN.match(language):
+            raise ManifestError(
+                "language must be a BCP-47 tag like 'en-US' (xx-XX)", field="language"
+            )
 
     options = manifest.get("options", {})
     if not isinstance(options, dict):

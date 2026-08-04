@@ -6,6 +6,33 @@ project does not yet follow strict SemVer pre-1.0.
 
 ## [Unreleased]
 
+## [0.5.0] - Localization layer
+
+### Added
+
+- `docs/adr/ADR-005-repository-language.md` — English, always, for
+  the repository itself (codifies existing practice).
+- `docs/adr/ADR-006-localization-layer.md` +
+  `docs/rfc/RFC-003-localization-file-format.md` —
+  `skill/localization/*.json`, per-locale UI strings an agent uses
+  when talking to a human user. Ships with `en-US`, `tr-TR`, `de-DE`,
+  `fr-FR`.
+- `docs/adr/ADR-007-prompt-language.md` — AI image-generation prompts
+  are always English, regardless of the user's language. Recorded
+  ahead of the (not-yet-built) pipeline that will need it, so the
+  decision doesn't get made by accident later.
+- `language` field on the manifest schema (optional, BCP-47, default
+  `en-US`). Validated for format; ignored by the engine — asset
+  generation stays language-independent.
+- `tests/test_localization.py`: 5 tests verifying every locale file
+  matches `en-US.json`'s key set and placeholder usage exactly.
+- `ARCHITECTURE.md` and `skill/SKILL.md` updated to document the
+  localization layer and how it differs from repository language and
+  prompt language.
+- `ROADMAP.md`: added v0.6 (Brand Architect / Prompt Builder
+  pipeline) as explicitly not-started future scope, requiring its own
+  RFC before implementation.
+
 ## [0.4.0] - Discoverability
 
 ### Added

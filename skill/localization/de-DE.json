@@ -1,0 +1,16 @@
+{
+  "promptAppName": "Wie heißt Ihre Anwendung?",
+  "promptSourceImage": "Pfad zu Ihrem Quell-Logo/-Symbol (PNG, JPEG oder SVG):",
+  "promptTargets": "Welche Asset-Typen benötigen Sie?",
+  "targetIco": "Desktop-App-Symbol (.ico)",
+  "targetStoreTiles": "Windows Store-Kacheln",
+  "targetFavicon": "Website-/PWA-Favicon",
+  "targetIcns": "macOS-App-Symbol (.icns)",
+  "targetAppxManifest": "UWP/MSIX-Paketmanifest-Fragment",
+  "promptBackground": "Hintergrundfarbe (für transparent leer lassen):",
+  "promptPadding": "Wie viel Abstand um das Symbol? (0-0.4)",
+  "messageGenerating": "Ihre Windows-Branding-Assets werden erstellt...",
+  "messageDone": "Fertig! Die Dateien wurden hier gespeichert: {outputDir}",
+  "messageWarning": "Warnung:",
+  "messageError": "Fehler:"
+}

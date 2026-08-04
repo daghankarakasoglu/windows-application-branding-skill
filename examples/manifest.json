@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "appName": "ExampleApp",
+  "source": { "image": "input/logo.png" },
+  "targets": ["ico", "store-tiles", "favicon"],
+  "options": { "background": "transparent", "padding": 0.05 }
+}

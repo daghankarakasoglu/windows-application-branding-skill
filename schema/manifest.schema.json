@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/daghankarakasoglu/windows-application-branding-skill/schema/manifest.schema.json",
+  "title": "Windows Application Branding Skill — manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "appName", "source", "targets"],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1,
+      "description": "Manifest schema contract version. See docs/rfc/RFC-001-manifest-schema.md."
+    },
+    "appName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Application name, used for output file naming and generated manifest fragments."
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["image"],
+      "properties": {
+        "image": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Path to a single raster source image (PNG/JPEG), relative to the manifest file."
+        }
+      }
+    },
+    "targets": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["ico", "store-tiles", "favicon"]
+      },
+      "description": "Which output categories to produce."
+    },
+    "options": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "background": {
+          "type": "string",
+          "default": "transparent",
+          "description": "\"transparent\" or a hex color (e.g. \"#FFFFFF\"), used when padding requires filling."
+        },
+        "padding": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.4,
+          "default": 0,
+          "description": "Fractional padding added around the source image before export."
+        }
+      }
+    }
+  }
+}

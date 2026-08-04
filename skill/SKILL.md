@@ -1,0 +1,87 @@
+---
+name: windows-application-branding
+version: 0.1.0
+description: >
+  Turn a source image into a complete, correct set of Windows
+  application branding assets — multi-resolution .ico, Windows Store
+  tile PNGs, and favicon set. Agent-agnostic: works with any AI agent
+  that can read a manifest file and run a Python script.
+license: MIT
+---
+
+# Windows Application Branding Skill
+
+## When to use this skill
+
+Use this skill whenever you (an AI agent) need to produce Windows
+application icon or branding assets from a source image — for
+example, after generating or receiving an app logo, when a user asks
+for "an icon for my Windows app," or when scaffolding a new Windows
+project that needs `.ico` / Store tile / favicon assets.
+
+Do **not** use this skill to generate the source artwork itself (the
+logo/icon design). Produce that first with your own image-generation
+capability, or ask the user for a source file. This skill only turns
+an existing image into a spec-correct Windows asset set.
+
+## Prerequisites
+
+- Python 3.9+ available in your execution environment.
+- `pip install -r scripts/requirements.txt` (installs `Pillow`).
+- A source raster image (PNG or JPEG), ideally square and at least
+  512×512px, with a transparent background if the app icon should not
+  have a background fill.
+
+## How to use it
+
+1. **Write a manifest** as a JSON file that validates against
+   [`schema/manifest.schema.json`](../schema/manifest.schema.json).
+
+   Minimal example:
+
+   ```json
+   {
+     "schemaVersion": 1,
+     "appName": "MyApp",
+     "source": { "image": "input/logo.png" },
+     "targets": ["ico", "store-tiles", "favicon"]
+   }
+   ```
+
+2. **Run the engine:**
+
+   ```bash
+   python scripts/branding_gen.py manifest.json output/
+   ```
+
+3. **Read `output/report.json`** to confirm what was produced before
+   telling the user the task is complete. It lists every file written,
+   keyed by target.
+
+4. **Report to the user** which files were generated and where, and
+   surface `output/report.json`'s `warnings` array if non-empty (e.g.
+   a source image smaller than the recommended minimum).
+
+## What each target produces
+
+| Target         | Output                                                                 |
+|----------------|-------------------------------------------------------------------------|
+| `ico`          | `<appName>.ico` — a single multi-resolution ICO (16, 32, 48, 256px)    |
+| `store-tiles`  | `<appName>-tile-{44,71,150,310}.png` — Windows Store tile sizes         |
+| `favicon`      | `favicon-{16,32,48}.png` and `favicon.ico`                             |
+
+## Error handling
+
+If the manifest fails schema validation or the source image cannot be
+read, the script exits non-zero and writes a JSON error to stderr
+(`{"error": "..."}`). Surface that message to the user rather than
+retrying blindly — most failures are fixable input problems (missing
+file, wrong schema field), not transient errors.
+
+## Extending
+
+New target types are added inside `scripts/branding_gen.py` and the
+enum in `schema/manifest.schema.json`, following the pattern already
+used for `ico`/`store-tiles`/`favicon`. See
+[ARCHITECTURE.md](../ARCHITECTURE.md#extensibility) for the extension
+contract.

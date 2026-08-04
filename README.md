@@ -71,17 +71,20 @@ Two ways an agent can use this skill:
    for hosted (HTTP) MCP servers than for spawning a local script like
    this one, so option 2 below is the dependable path for ChatGPT.
 
-2. **No MCP support (e.g. ChatGPT without a working local-MCP
-   connector, or any other agent):** give the agent the repo's files
-   and tell it to read [`skill/SKILL.md`](skill/SKILL.md) and follow
-   it. Concretely for ChatGPT: create a Custom GPT (or use a normal
-   chat with Code Interpreter/Advanced Data Analysis enabled), upload
-   `skill/SKILL.md`, `schema/*.json`, and everything under `scripts/`
-   as files, enable Python code execution, and instruct it: "Read
-   SKILL.md and follow it for any Windows branding asset request."
-   This works with **any** agent that can read text and run Python —
-   that portability is the entire point of
+2. **No MCP support / no git access (e.g. ChatGPT without a working
+   local-MCP connector, or any other agent):** download the
+   self-contained bundle from the
+   [Releases page](https://github.com/daghankarakasoglu/windows-application-branding-skill/releases) —
+   a zip with everything `skill/SKILL.md` needs (schema, scripts,
+   ADRs/RFCs it references), no git required. For ChatGPT: create a
+   Custom GPT (or use a normal chat with Code Interpreter/Advanced
+   Data Analysis enabled), upload every file from the zip **keeping
+   its folder structure**, enable Python code execution, and instruct
+   it: "Read skill/SKILL.md and follow it for any Windows branding
+   asset request." This works with **any** agent that can read text
+   and run Python — that portability is the entire point of
    [ADR-001](docs/adr/ADR-001-agent-agnostic-skill-format.md).
+   (To rebuild the bundle yourself: `python scripts/make_bundle.py`.)
 
 ## Project layout
 

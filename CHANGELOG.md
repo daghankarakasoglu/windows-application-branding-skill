@@ -6,6 +6,19 @@ project does not yet follow strict SemVer pre-1.0.
 
 ## [Unreleased]
 
+### Added
+
+- `scripts/make_bundle.py`: builds a self-contained zip
+  (`skill/`, `schema/`, `scripts/`, `docs/adr/`, `docs/rfc/`,
+  `ARCHITECTURE.md`, `LICENSE`, plus a `BUNDLE_README.md`) for agents
+  that can't clone the repo directly — e.g. a ChatGPT Custom GPT's
+  Knowledge files, or any sandbox without internet access. Verified
+  by extracting it in isolation and running both
+  `scripts/branding_gen.py` and `scripts/prompt_builder.py` from
+  inside, with nothing else from the repo present.
+- Documented in `README.md` and `WORKFLOW.md`: regenerate and attach
+  to the GitHub Release after each tag.
+
 ## [0.6.1] - Fix broken MCP install, add CI
 
 ### Fixed

@@ -6,6 +6,31 @@ project does not yet follow strict SemVer pre-1.0.
 
 ## [Unreleased]
 
+## [0.6.1] - Fix broken MCP install, add CI
+
+### Fixed
+
+- **`mcp_server/requirements.txt` and the `mcp` optional-dependency
+  group had no upper bound on `mcp`.** A fresh install pulled `mcp`
+  2.0.0, which removed `mcp.server.fastmcp` (the module
+  `mcp_server/server.py` imports) — the MCP server was completely
+  broken on any install done after `mcp` 2.0.0's release. Verified by
+  actually installing into a clean virtualenv (not relying on the
+  already-installed version on the dev machine, which predated 2.0.0
+  and masked this). Pinned to `mcp>=1.2.0,<2.0.0`; re-verified working
+  in a clean venv.
+
+### Added
+
+- `.github/workflows/test.yml`: runs all four test files across
+  Ubuntu/Windows/macOS and Python 3.10/3.13 on every push/PR to
+  `main`, plus a build job that builds the package, runs `twine
+  check`, and verifies the installed CLI entry points actually work
+  from a clean venv — the same class of bug this release fixes would
+  now be caught automatically instead of only by manual testing.
+- `examples/brief.json`: a `brand_brief` fixture, used by CI's
+  install-check step and available as a documented example.
+
 ## [0.6.0] - Brand Architect / Prompt Builder pipeline
 
 ### Added

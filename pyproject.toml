@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "windows-application-branding-skill"
-version = "0.6.0"
+version = "0.6.1"
 description = "Turn a source image into a complete Windows application branding asset set — agent-agnostic, usable by any AI agent or as a standalone CLI."
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -14,7 +14,7 @@ dependencies = ["Pillow>=10.0.0"]
 
 [project.optional-dependencies]
 svg = ["cairosvg>=2.7.0"]
-mcp = ["mcp>=1.2.0"]
+mcp = ["mcp>=1.2.0,<2.0.0"]
 
 [project.urls]
 Homepage = "https://github.com/daghankarakasoglu/windows-application-branding-skill"

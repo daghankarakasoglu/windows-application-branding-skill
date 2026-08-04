@@ -1,0 +1,61 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.10", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install core + MCP dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r scripts/requirements.txt
+          pip install -r mcp_server/requirements.txt
+
+      # SVG support is best-effort (ADR-003) and needs the native Cairo
+      # library; not installed here on purpose, so the SVG rasterization
+      # test skips itself rather than failing the build.
+      - name: Run branding_gen tests
+        run: python tests/test_branding_gen.py
+
+      - name: Run MCP server tests
+        run: python tests/test_mcp_server.py
+
+      - name: Run localization tests
+        run: python tests/test_localization.py
+
+      - name: Run prompt_builder tests
+        run: python tests/test_prompt_builder.py
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build package
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build
+          python -m twine check dist/*
+      - name: Verify installed CLI entry points work
+        run: |
+          python -m venv /tmp/install-check
+          /tmp/install-check/bin/pip install dist/*.whl
+          /tmp/install-check/bin/branding-gen examples/manifest.json /tmp/ci-output
+          /tmp/install-check/bin/branding-prompt examples/brief.json

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "appName": "TaskFlow",
+  "concept": "a checklist with a bold checkmark",
+  "style": "flat",
+  "primaryColor": "#0078D7",
+  "background": "transparent",
+  "platform": "windows-desktop"
+}

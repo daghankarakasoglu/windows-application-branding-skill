@@ -251,6 +251,75 @@ def test_empty_app_name_is_rejected() -> None:
     _expect_manifest_error(_base_manifest(appName="   "), "appName")
 
 
+def test_path_traversal_app_name_is_rejected() -> None:
+    # ADR-009: appName is used directly in output file names; without this
+    # check "../../evil" would write outside output_dir entirely.
+    _expect_manifest_error(_base_manifest(appName="../../evil-escaped"), "appName")
+    _expect_manifest_error(_base_manifest(appName="..\\..\\evil-escaped"), "appName")
+
+
+def test_windows_reserved_chars_in_app_name_are_rejected() -> None:
+    for bad_char in '\\/:*?"<>|':
+        _expect_manifest_error(_base_manifest(appName=f"evil{bad_char}name"), "appName")
+
+
+def test_path_traversal_app_name_does_not_escape_output_dir() -> None:
+    # End-to-end: confirm nothing is written outside output_dir even if
+    # validate_manifest's check were somehow bypassed (defense in depth
+    # via safe_output_path()).
+    tmp_path = _tmp()
+    manifest = _base_manifest(appName="../../evil-escaped", targets=["ico"])
+    manifest_path = tmp_path / "manifest.json"
+    input_dir = tmp_path / "input"
+    input_dir.mkdir(parents=True, exist_ok=True)
+    _write_source_image(input_dir / "logo.png")
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    output_dir = tmp_path / "output"
+    try:
+        branding_gen.run(manifest_path, output_dir)
+    except branding_gen.ManifestError as exc:
+        assert exc.field == "appName"
+    else:
+        raise AssertionError("expected ManifestError, traversal was not blocked")
+
+    escaped_file = tmp_path / "evil-escaped.ico"
+    assert not escaped_file.exists(), "path traversal wrote outside output_dir"
+
+
+def test_appx_manifest_escapes_special_characters_in_app_name() -> None:
+    # '<', '>', '"' are already rejected at the appName-validation layer
+    # (they're Windows-reserved filename chars too, see ADR-009), so the
+    # only XML-special character that can still reach the fragment is '&'
+    # — this test confirms it's escaped rather than corrupting the XML.
+    tmp_path = _tmp()
+    manifest = _base_manifest(
+        appName="O'Brien & Sons", targets=["store-tiles", "appx-manifest"]
+    )
+    manifest_path = tmp_path / "manifest.json"
+    input_dir = tmp_path / "input"
+    input_dir.mkdir(parents=True, exist_ok=True)
+    _write_source_image(input_dir / "logo.png")
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    output_dir = tmp_path / "output"
+    report = branding_gen.run(manifest_path, output_dir)
+    fragment_path = output_dir / report["produced"]["appx-manifest"][0]
+    fragment = fragment_path.read_text(encoding="utf-8")
+
+    assert "&amp;" in fragment
+    assert 'O\'Brien & Sons"' not in fragment  # raw '&' must not appear unescaped
+
+    # Well-formed XML: parse it wrapped in a synthetic root declaring the
+    # 'uap' namespace, since the fragment itself intentionally doesn't
+    # (RFC-002: it's meant to be pasted into an existing manifest that
+    # already declares that namespace, not parsed standalone).
+    import xml.etree.ElementTree as ET
+
+    wrapped = f'<root xmlns:uap="urn:test">{fragment}</root>'
+    ET.fromstring(wrapped)
+
+
 def test_missing_source_image_field_is_rejected() -> None:
     _expect_manifest_error(_base_manifest(source={}), "source.image")
 
@@ -312,6 +381,10 @@ ALL_TESTS = [
     test_missing_schema_version_is_rejected,
     test_wrong_schema_version_is_rejected,
     test_empty_app_name_is_rejected,
+    test_path_traversal_app_name_is_rejected,
+    test_windows_reserved_chars_in_app_name_are_rejected,
+    test_path_traversal_app_name_does_not_escape_output_dir,
+    test_appx_manifest_escapes_special_characters_in_app_name,
     test_missing_source_image_field_is_rejected,
     test_empty_targets_array_is_rejected,
     test_padding_out_of_range_is_rejected,

@@ -15,10 +15,14 @@ import json
 import re
 import sys
 from pathlib import Path
+from xml.sax.saxutils import quoteattr
 
 from PIL import Image
 
 LANGUAGE_PATTERN = re.compile(r"^[a-z]{2}-[A-Z]{2}$")
+# Windows-reserved filename characters + control chars. appName is used
+# directly in output file names — see ADR-009-output-path-containment.md.
+INVALID_APP_NAME_CHARS = re.compile(r'[\\/:*?"<>|\x00-\x1f]')
 
 SCHEMA_VERSION = 1
 VALID_TARGETS = {"ico", "store-tiles", "favicon", "appx-manifest", "icns"}
@@ -85,6 +89,17 @@ def validate_manifest(manifest: dict) -> None:
     if not isinstance(app_name, str) or not app_name.strip():
         raise ManifestError(
             "appName is required and must be a non-empty string", field="appName"
+        )
+    # appName is used to build output file names (e.g. f"{appName}.ico").
+    # '/' and '\' would let it escape output_dir (path traversal — see
+    # ADR-009); the rest are characters Windows rejects in file names,
+    # which would otherwise surface as an unhandled OSError deep inside
+    # Pillow's save() instead of a clean, actionable error here.
+    if INVALID_APP_NAME_CHARS.search(app_name):
+        raise ManifestError(
+            r'appName must not contain any of / \ : * ? " < > | or control characters '
+            "(used directly in output file names)",
+            field="appName",
         )
 
     source = manifest.get("source")
@@ -233,13 +248,31 @@ def render_square(img: Image.Image, size: int) -> Image.Image:
     return square.resize((size, size), Image.LANCZOS)
 
 
+def safe_output_path(output_dir: Path, filename: str) -> Path:
+    """Build output_dir/filename and verify it doesn't escape output_dir.
+
+    Defense in depth alongside the appName path-separator check in
+    validate_manifest(): even if some future field is used in a
+    filename without that check, a resolved path outside output_dir
+    is rejected here rather than silently written.
+    """
+    resolved_dir = output_dir.resolve()
+    candidate = (output_dir / filename).resolve()
+    if resolved_dir != candidate.parent:
+        raise ManifestError(
+            f"generated filename {filename!r} would escape the output directory",
+            field="appName",
+        )
+    return output_dir / filename
+
+
 def write_ico(img: Image.Image, out_path: Path, sizes: list[int]) -> None:
     largest = render_square(img, max(sizes))
     largest.save(out_path, format="ICO", sizes=[(s, s) for s in sizes])
 
 
 def generate_ico(img: Image.Image, app_name: str, output_dir: Path, produced: dict) -> None:
-    out_path = output_dir / f"{app_name}.ico"
+    out_path = safe_output_path(output_dir, f"{app_name}.ico")
     write_ico(img, out_path, ICO_SIZES)
     produced["ico"] = [str(out_path.relative_to(output_dir))]
 
@@ -247,7 +280,7 @@ def generate_ico(img: Image.Image, app_name: str, output_dir: Path, produced: di
 def generate_store_tiles(img: Image.Image, app_name: str, output_dir: Path, produced: dict) -> None:
     files = []
     for size in STORE_TILE_SIZES:
-        out_path = output_dir / f"{app_name}-tile-{size}.png"
+        out_path = safe_output_path(output_dir, f"{app_name}-tile-{size}.png")
         render_square(img, size).save(out_path, format="PNG")
         files.append(str(out_path.relative_to(output_dir)))
     produced["store-tiles"] = files
@@ -256,18 +289,18 @@ def generate_store_tiles(img: Image.Image, app_name: str, output_dir: Path, prod
 def generate_favicon(img: Image.Image, app_name: str, output_dir: Path, produced: dict) -> None:
     files = []
     for size in FAVICON_SIZES:
-        out_path = output_dir / f"favicon-{size}.png"
+        out_path = safe_output_path(output_dir, f"favicon-{size}.png")
         render_square(img, size).save(out_path, format="PNG")
         files.append(str(out_path.relative_to(output_dir)))
 
-    ico_path = output_dir / "favicon.ico"
+    ico_path = safe_output_path(output_dir, "favicon.ico")
     write_ico(img, ico_path, FAVICON_SIZES)
     files.append(str(ico_path.relative_to(output_dir)))
     produced["favicon"] = files
 
 
 def generate_icns(img: Image.Image, app_name: str, output_dir: Path, produced: dict) -> None:
-    out_path = output_dir / f"{app_name}.icns"
+    out_path = safe_output_path(output_dir, f"{app_name}.icns")
     largest = render_square(img, max(ICNS_SIZES))
     largest.save(out_path, format="ICNS", sizes=[(s, s) for s in ICNS_SIZES])
     produced["icns"] = [str(out_path.relative_to(output_dir))]
@@ -276,17 +309,20 @@ def generate_icns(img: Image.Image, app_name: str, output_dir: Path, produced: d
 def generate_appx_manifest(img: Image.Image, app_name: str, output_dir: Path, produced: dict) -> None:
     # Requires store-tiles to have already run — enforced in validate_manifest
     # and in TARGET_ORDER below. See docs/rfc/RFC-002-appx-manifest-fragment.md.
-    tile = lambda size: f"Assets\\{app_name}-tile-{size}.png"  # noqa: E731
+    # quoteattr() both escapes XML special characters and wraps the value
+    # in quotes, so appName can't break out of the attribute or inject markup.
+    name_attr = quoteattr(app_name)
+    tile = lambda size: quoteattr(f"Assets\\{app_name}-tile-{size}.png")  # noqa: E731
     fragment = f"""<uap:VisualElements
-    DisplayName="{app_name}"
-    Square150x150Logo="{tile(150)}"
-    Square44x44Logo="{tile(44)}"
-    Description="{app_name}"
+    DisplayName={name_attr}
+    Square150x150Logo={tile(150)}
+    Square44x44Logo={tile(44)}
+    Description={name_attr}
     BackgroundColor="transparent">
-  <uap:DefaultTile Wide310x150Logo="{tile(310)}" Square71x71Logo="{tile(71)}" />
+  <uap:DefaultTile Wide310x150Logo={tile(310)} Square71x71Logo={tile(71)} />
 </uap:VisualElements>
 """
-    out_path = output_dir / f"{app_name}.VisualElements.xml"
+    out_path = safe_output_path(output_dir, f"{app_name}.VisualElements.xml")
     out_path.write_text(fragment, encoding="utf-8")
     produced["appx-manifest"] = [str(out_path.relative_to(output_dir))]
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "windows-application-branding-skill"
-version = "0.7.0"
+version = "0.7.1"
 description = "Turn a source image into a complete Windows application branding asset set — agent-agnostic, usable by any AI agent or as a standalone CLI."
 readme = "README.md"
 license = { file = "LICENSE" }

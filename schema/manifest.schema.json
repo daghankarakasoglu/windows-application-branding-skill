@@ -15,7 +15,8 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 128,
-      "description": "Application name, used for output file naming and generated manifest fragments."
+      "pattern": "^[^\\\\/:*?\"<>|\\u0000-\\u001f]+$",
+      "description": "Application name, used for output file naming and generated manifest fragments. Must not contain path separators or other Windows-reserved filename characters (used directly in output file names — see docs/adr/ADR-009-output-path-containment.md)."
     },
     "source": {
       "type": "object",

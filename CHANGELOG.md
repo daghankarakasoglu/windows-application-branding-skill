@@ -6,6 +6,46 @@ project does not yet follow strict SemVer pre-1.0.
 
 ## [Unreleased]
 
+## [0.7.1] - Security fixes: path traversal, XML injection
+
+### Fixed
+
+- **Path traversal via `appName` (confirmed exploitable, now fixed).**
+  A manifest with `"appName": "../../evil-escaped"` wrote a file two
+  directories above the requested `output_dir` — reproduced,
+  confirmed, then fixed. `appName` may no longer contain `\ / : * ? "
+  < > |` or control characters (path separators, plus the rest of
+  Windows' reserved filename characters — the latter also fixes an
+  unhandled `OSError` crash that a `"` in `appName` triggered deep
+  inside Pillow's `save()`). A new `safe_output_path()` helper adds a
+  second, independent containment check so every output file write
+  is verified to stay inside `output_dir`, not just relying on input
+  validation. See
+  [ADR-009](docs/adr/ADR-009-output-path-containment.md).
+- **XML injection into the `appx-manifest` fragment.** `appName` was
+  interpolated unescaped into XML attribute values; a `"` could break
+  out of the attribute. Now uses `xml.sax.saxutils.quoteattr()` for
+  every attribute built from `appName`.
+- 6 new tests covering both fixes, including an end-to-end test that
+  confirms the traversal payload no longer writes outside
+  `output_dir` and an XML-parses-successfully check on the escaped
+  fragment. 33 tests in `test_branding_gen.py`, 58 total across the repo.
+- `schema/manifest.schema.json`'s `appName` field now has a `pattern`
+  documenting the same restriction (informational; the Python
+  validator is the actual enforcement).
+
+### Added
+
+- `SECURITY.md` rewritten with an explicit, checkable trust model:
+  what the codebase does and doesn't do (no network calls, no
+  `eval`/`exec`/`subprocess`, no unsafe deserialization — each with
+  the exact `grep` command to verify it yourself), known accepted
+  trust boundaries (`source.image` is read as given; SVG parsing is a
+  third-party dependency's attack surface), and a release-verification
+  section.
+- `scripts/make_bundle.py` now writes a `.sha256` checksum file
+  alongside the bundle zip.
+
 ## [0.7.0] - Per-agent integration templates
 
 ### Added

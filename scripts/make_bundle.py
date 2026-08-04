@@ -12,6 +12,7 @@ Usage:
 """
 from __future__ import annotations
 
+import hashlib
 import re
 import shutil
 import sys
@@ -111,7 +112,13 @@ def main(argv: list[str]) -> int:
                 if file.is_file():
                     zf.write(file, file.relative_to(staging.parent))
 
+    digest = hashlib.sha256(zip_path.read_bytes()).hexdigest()
+    checksum_path = zip_path.with_suffix(".zip.sha256")
+    checksum_path.write_text(f"{digest}  {zip_path.name}\n", encoding="utf-8")
+
     print(f"Wrote {zip_path} ({zip_path.stat().st_size} bytes)")
+    print(f"SHA256: {digest}")
+    print(f"Wrote {checksum_path}")
     return 0
 
 

@@ -35,6 +35,7 @@
 - Every tagged release gets a `CHANGELOG.md` entry before the tag is
   pushed, not after.
 - After tagging, regenerate the standalone bundle
-  (`python scripts/make_bundle.py`) and attach the resulting zip to
-  the GitHub Release for that tag — it's how agents without git/shell
-  access (e.g. a ChatGPT Custom GPT's Knowledge files) get the skill.
+  (`python scripts/make_bundle.py`) and attach both the resulting zip
+  and its `.sha256` file to the GitHub Release for that tag. Include
+  the checksum in the release notes too — see
+  [SECURITY.md](SECURITY.md#verifying-a-release-download).

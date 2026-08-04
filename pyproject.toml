@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "windows-application-branding-skill"
-version = "0.5.0"
+version = "0.6.0"
 description = "Turn a source image into a complete Windows application branding asset set — agent-agnostic, usable by any AI agent or as a standalone CLI."
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -21,7 +21,8 @@ Homepage = "https://github.com/daghankarakasoglu/windows-application-branding-sk
 
 [project.scripts]
 branding-gen = "branding_gen:cli"
+branding-prompt = "prompt_builder:main_entry"
 
 [tool.setuptools]
-py-modules = ["branding_gen"]
+py-modules = ["branding_gen", "prompt_builder"]
 package-dir = { "" = "scripts" }

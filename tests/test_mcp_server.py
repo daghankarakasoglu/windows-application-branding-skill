@@ -38,7 +38,11 @@ def test_tools_are_registered() -> None:
     async def _check():
         tools = await server.mcp.list_tools()
         names = {t.name for t in tools}
-        assert names == {"generate_windows_branding", "list_branding_targets"}
+        assert names == {
+            "generate_windows_branding",
+            "list_branding_targets",
+            "build_branding_prompt",
+        }
 
     asyncio.run(_check())
 
@@ -91,11 +95,41 @@ def test_list_branding_targets_covers_all_valid_targets() -> None:
     asyncio.run(_check())
 
 
+def test_build_branding_prompt_round_trip() -> None:
+    async def _check():
+        _, structured = await server.mcp.call_tool(
+            "build_branding_prompt",
+            {
+                "app_name": "TaskFlow",
+                "concept": "a checklist with a bold checkmark",
+                "primary_color": "#0078D7",
+            },
+        )
+        assert "TaskFlow" in structured["prompt"]
+        assert "#0078D7" in structured["prompt"]
+
+    asyncio.run(_check())
+
+
+def test_build_branding_prompt_invalid_style_returns_error_dict() -> None:
+    async def _check():
+        _, structured = await server.mcp.call_tool(
+            "build_branding_prompt",
+            {"app_name": "X", "concept": "y", "style": "cubist"},
+        )
+        assert "error" in structured
+        assert structured["field"] == "style"
+
+    asyncio.run(_check())
+
+
 ALL_TESTS = [
     test_tools_are_registered,
     test_generate_via_call_tool_round_trip,
     test_invalid_target_returns_error_dict_not_exception,
     test_list_branding_targets_covers_all_valid_targets,
+    test_build_branding_prompt_round_trip,
+    test_build_branding_prompt_invalid_style_returns_error_dict,
 ]
 
 

@@ -41,8 +41,9 @@ Two ways an agent can use this skill:
 
 1. **MCP (recommended for MCP-aware agents — Claude Code, Claude
    Desktop, others):** register `mcp_server/server.py` as an MCP
-   server and the agent sees `generate_windows_branding` and
-   `list_branding_targets` as native tools, no file-reading required.
+   server and the agent sees `generate_windows_branding`,
+   `list_branding_targets`, and `build_branding_prompt` as native
+   tools, no file-reading required.
 
    ```bash
    pip install -r mcp_server/requirements.txt
@@ -59,14 +60,17 @@ Two ways an agent can use this skill:
 ## Project layout
 
 ```
-skill/SKILL.md               Agent-facing instructions
-mcp_server/server.py         MCP server (tool-based discovery)
-schema/manifest.schema.json  Input contract (JSON Schema)
-scripts/branding_gen.py      Reference engine (Python + Pillow)
-examples/                    Worked example manifests + fixtures
-tests/                       Smoke tests
-docs/adr/                    Architecture Decision Records
-docs/rfc/                    RFCs for cross-cutting proposals
+skill/SKILL.md                  Agent-facing instructions
+skill/localization/              Per-locale UI strings for agent<->user chat
+mcp_server/server.py             MCP server (tool-based discovery)
+schema/manifest.schema.json      Asset-generation input contract
+schema/brand_brief.schema.json   Prompt Builder input contract
+scripts/branding_gen.py          Reference engine (Python + Pillow)
+scripts/prompt_builder.py        Brand brief -> English prompt (no API calls)
+examples/                        Worked example manifests + fixtures
+tests/                           Smoke tests
+docs/adr/                        Architecture Decision Records
+docs/rfc/                        RFCs for cross-cutting proposals
 ```
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for how the pieces fit together,
@@ -75,9 +79,9 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for how the pieces fit together,
 
 ## Status
 
-**v0.3 — feature-complete: ICO, Store tiles, favicon, ICNS,
-AppxManifest fragment, SVG source, CLI, MCP server.** Tagged releases:
-`v0.1.0`, `v0.2.0`, `v0.3.0`. See [CHANGELOG.md](CHANGELOG.md).
+**v0.6 — ICO, Store tiles, favicon, ICNS, AppxManifest fragment, SVG
+source, CLI, MCP server, localization layer, Prompt Builder.** Tagged
+releases: `v0.1.0` through `v0.6.0`. See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

@@ -61,12 +61,13 @@ documentation and as a smoke test fixture.
 
 ### 5. `mcp_server/server.py` — tool-based discovery
 
-An MCP server exposing the same engine as native tools
-(`generate_windows_branding`, `list_branding_targets`) to any
-MCP-aware agent, so the skill can be discovered and called without an
-agent reading `SKILL.md` first. Thin layer only — it builds an
-in-memory manifest and calls `branding_gen.run_manifest()` directly.
-See [ADR-004](docs/adr/ADR-004-mcp-server-for-discovery.md).
+An MCP server exposing the engine as native tools
+(`generate_windows_branding`, `list_branding_targets`,
+`build_branding_prompt`) to any MCP-aware agent, so the skill can be
+discovered and called without an agent reading `SKILL.md` first. Thin
+layer only — it builds an in-memory manifest/brief and calls
+`branding_gen.run_manifest()` / `prompt_builder.build_prompt()`
+directly. See [ADR-004](docs/adr/ADR-004-mcp-server-for-discovery.md).
 
 ### 6. `skill/localization/` — user-facing strings
 
@@ -81,8 +82,17 @@ This is a different concern from the *language of the repository
 itself* (English, always — [ADR-005](docs/adr/ADR-005-repository-language.md))
 and from the *language of AI image-generation prompts* (English,
 always, regardless of what language the agent used with the user —
-[ADR-007](docs/adr/ADR-007-prompt-language.md), for the not-yet-built
-Brand Architect/Prompt Builder pipeline described there).
+[ADR-007](docs/adr/ADR-007-prompt-language.md)).
+
+### 7. `scripts/prompt_builder.py` — Prompt Builder
+
+A pure, dependency-free function turning a structured "brand brief"
+(`schema/brand_brief.schema.json`) into a deterministic English
+image-generation prompt, per [ADR-007](docs/adr/ADR-007-prompt-language.md).
+Does not call any image API — the calling agent generates the actual
+image with its own capability. See
+[ADR-008](docs/adr/ADR-008-image-provider-out-of-scope.md) and
+[RFC-004](docs/rfc/RFC-004-brand-architect-prompt-builder.md).
 
 ## Extensibility
 
@@ -92,10 +102,13 @@ manifest contract, not as new top-level tools. The manifest schema's
 `targets` array is the extension point: adding a target name and a
 corresponding provider function is the whole integration surface.
 
-## Non-goals (v0.1)
+## Non-goals
 
-- Generating the source artwork itself (logo/icon design). That is
-  left to the calling agent's own image-generation capability.
+- Calling an image-generation API to produce the source artwork.
+  `prompt_builder.py` (v0.6) composes the English prompt; actually
+  generating the image is always left to the calling agent's own
+  image-generation capability — see
+  [ADR-008](docs/adr/ADR-008-image-provider-out-of-scope.md).
 - A GUI. This is a skill for agents and CLI users, not an end-user
   application.
 - Code signing or installer packaging — future toolkit modules, not

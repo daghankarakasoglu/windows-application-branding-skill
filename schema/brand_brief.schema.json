@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/daghankarakasoglu/windows-application-branding-skill/schema/brand_brief.schema.json",
+  "title": "Windows Application Branding Skill — brand brief v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "appName", "concept"],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1,
+      "description": "Brand brief schema contract version. See docs/rfc/RFC-004-brand-architect-prompt-builder.md."
+    },
+    "appName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Application name, used verbatim in the generated prompt."
+    },
+    "concept": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "Short phrase describing the icon's visual subject. Must already be in English — see docs/rfc/RFC-004-brand-architect-prompt-builder.md."
+    },
+    "style": {
+      "type": "string",
+      "enum": ["flat", "gradient", "glassmorphism", "line-art", "minimal", "3d-render"],
+      "default": "flat",
+      "description": "Visual style of the generated icon."
+    },
+    "primaryColor": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$",
+      "description": "Hex color, e.g. \"#0078D7\"."
+    },
+    "background": {
+      "type": "string",
+      "enum": ["transparent", "solid", "gradient"],
+      "default": "transparent",
+      "description": "Background treatment for the generated icon."
+    },
+    "platform": {
+      "type": "string",
+      "enum": ["windows-desktop", "uwp", "web", "cross-platform"],
+      "default": "windows-desktop",
+      "description": "Target platform, used to adjust composition guidance (e.g. UWP tile safe-padding)."
+    }
+  }
+}

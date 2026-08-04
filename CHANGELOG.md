@@ -6,6 +6,31 @@ project does not yet follow strict SemVer pre-1.0.
 
 ## [Unreleased]
 
+## [0.6.0] - Brand Architect / Prompt Builder pipeline
+
+### Added
+
+- `docs/rfc/RFC-004-brand-architect-prompt-builder.md` — design for
+  turning a structured "brand brief" into an English image-generation
+  prompt.
+- `docs/adr/ADR-008-image-provider-out-of-scope.md` — this repo
+  composes the prompt but never calls an image-generation API itself;
+  that stays the calling agent's responsibility (no provider
+  lock-in, no credentials held by this project).
+- `schema/brand_brief.schema.json` + `scripts/prompt_builder.py`:
+  pure, dependency-free, deterministic `build_prompt(brief) -> str`.
+  14 new tests (`tests/test_prompt_builder.py`).
+- MCP tool `build_branding_prompt`, alongside the existing
+  `generate_windows_branding` / `list_branding_targets`. 2 new MCP
+  tests. 50 tests total across the repo.
+- `skill/SKILL.md`: new "If the user has no source image yet" section
+  documenting the full pipeline, including that the calling agent
+  must translate the user's own-language concept into English itself
+  before calling the Prompt Builder.
+- `ARCHITECTURE.md`: documents `prompt_builder.py` as a component and
+  clarifies the "Generating the source artwork itself" non-goal now
+  that prompt composition (but not image generation) is in scope.
+
 ## [0.5.0] - Localization layer
 
 ### Added

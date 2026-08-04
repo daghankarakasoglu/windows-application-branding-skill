@@ -21,6 +21,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 import branding_gen  # noqa: E402
+import prompt_builder  # noqa: E402
 from mcp.server.fastmcp import FastMCP  # noqa: E402
 
 mcp = FastMCP(
@@ -29,7 +30,11 @@ mcp = FastMCP(
         "Turn a source image into a complete Windows application branding "
         "asset set. Call generate_windows_branding with a source image path, "
         "app name, and target list. See list_branding_targets for what each "
-        "target produces."
+        "target produces. If you don't have a source image yet, call "
+        "build_branding_prompt first to get an English image-generation "
+        "prompt from a structured brand brief, generate the image yourself "
+        "with your own image capability, then pass the result to "
+        "generate_windows_branding."
     ),
 )
 
@@ -55,6 +60,56 @@ def list_branding_targets() -> dict[str, Any]:
             "appName is used for output file naming.",
         ],
     }
+
+
+@mcp.tool()
+def build_branding_prompt(
+    app_name: str,
+    concept: str,
+    style: str = "flat",
+    background: str = "transparent",
+    platform: str = "windows-desktop",
+    primary_color: str | None = None,
+) -> dict[str, Any]:
+    """Compose an English image-generation prompt from a structured brand brief.
+
+    Use this when the user has no source image yet and wants one generated.
+    This tool does NOT call any image-generation API itself (see
+    docs/adr/ADR-008-image-provider-out-of-scope.md) — it only returns a
+    prompt string. Generate the actual image yourself using whatever
+    image-generation capability you have, then pass the resulting file to
+    generate_windows_branding as source_image.
+
+    Args:
+        app_name: Application name, used verbatim in the prompt.
+        concept: Short phrase describing the icon's visual subject.
+            Must already be in English — translate the user's own-language
+            description into English yourself before calling this tool.
+        style: One of "flat", "gradient", "glassmorphism", "line-art",
+            "minimal", "3d-render".
+        background: One of "transparent", "solid", "gradient".
+        platform: One of "windows-desktop", "uwp", "web", "cross-platform".
+        primary_color: Optional hex color, e.g. "#0078D7".
+
+    Returns:
+        {"prompt": "..."} on success, or {"error": ..., "field": ...} on
+        invalid input instead of raising.
+    """
+    brief = {
+        "schemaVersion": 1,
+        "appName": app_name,
+        "concept": concept,
+        "style": style,
+        "background": background,
+        "platform": platform,
+    }
+    if primary_color:
+        brief["primaryColor"] = primary_color
+
+    try:
+        return {"prompt": prompt_builder.build_prompt(brief)}
+    except prompt_builder.BriefError as exc:
+        return exc.to_dict()
 
 
 @mcp.tool()

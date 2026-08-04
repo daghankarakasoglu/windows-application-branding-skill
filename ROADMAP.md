@@ -74,26 +74,40 @@ that later work doesn't silently default to the wrong answer.
 - [x] `tests/test_localization.py` — every locale file must match
       `en-US.json`'s key set exactly (5 tests, 34 total across the repo)
 
-## v0.6 — Brand Architect / Prompt Builder pipeline (not started)
+## v0.6 — Brand Architect / Prompt Builder pipeline (shipped)
 
-The part of the original vision this repo does not implement yet:
-letting an agent generate source artwork itself via an AI image
-model, instead of requiring the user to supply a source image.
+Lets an agent generate source artwork itself via an AI image model,
+instead of requiring the user to supply a source image — up to, but
+deliberately not including, the actual image-generation API call.
 
 ```
 User (any language)
   -> Localization Layer (v0.5, shipped)
-  -> Brand Architect   (interprets intent into structured fields)
-  -> Prompt Builder    (always emits English — ADR-007, shipped as a rule)
-  -> Image Provider    (GPT Image / Gemini / Ideogram / Recraft / ...)
+  -> Brand Architect   (an agent role, not new code — SKILL.md documents it)
+  -> Prompt Builder    (scripts/prompt_builder.py — deterministic, English-only)
+  -> Image Provider    (the calling agent's own capability — ADR-008, out of scope here)
   -> branding_gen engine (v0.1-v0.4, shipped)
 ```
 
-This needs its own RFC before implementation — it involves real
-provider-integration decisions (which providers, API cost/auth
-handling, prompt templates, how a "brand style" is represented as
-structured data) that shouldn't be assumed. Not started; tracked here
-so the vision from the original design conversation isn't lost.
+- [x] [RFC-004](docs/rfc/RFC-004-brand-architect-prompt-builder.md) —
+      brand brief format and prompt composition design
+- [x] [ADR-008](docs/adr/ADR-008-image-provider-out-of-scope.md) —
+      why this repo stops at composing the prompt and never calls an
+      image-generation API (no provider lock-in, no credentials held)
+- [x] `schema/brand_brief.schema.json` + `scripts/prompt_builder.py`
+      — pure, dependency-free, deterministic function; 14 tests
+- [x] MCP tool `build_branding_prompt`, alongside the existing
+      `generate_windows_branding` / `list_branding_targets`
+- [x] `skill/SKILL.md` documents the full pipeline, including that
+      the calling agent must translate the user's concept into
+      English itself before calling the Prompt Builder
+
+**What's still not in this repo, by design:** any actual call to
+GPT Image, Gemini, Ideogram, Recraft, or any other image-generation
+API. That step is always the calling agent's own responsibility — see
+ADR-008. If a future need for a built-in provider integration is
+demonstrated by real usage, it needs its own ADR explicitly
+superseding ADR-008, not a quiet addition.
 
 ## v1.0 — Windows Developer AI Toolkit (out of this repo's scope)
 

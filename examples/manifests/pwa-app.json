@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "appName": "MyPwaApp",
+  "source": { "image": "../input/logo.png" },
+  "targets": ["favicon"],
+  "options": { "background": "#FFFFFF", "padding": 0.05 }
+}

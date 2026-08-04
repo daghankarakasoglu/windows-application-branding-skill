@@ -3,4 +3,5 @@ __pycache__/
 .venv/
 venv/
 examples/output/
+examples/output-*/
 *.egg-info/

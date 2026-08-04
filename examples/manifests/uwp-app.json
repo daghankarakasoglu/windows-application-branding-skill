@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "appName": "MyUwpApp",
+  "source": { "image": "../input/logo.png" },
+  "targets": ["ico", "store-tiles"],
+  "options": { "background": "transparent", "padding": 0.1 }
+}

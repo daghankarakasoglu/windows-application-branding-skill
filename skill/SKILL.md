@@ -1,6 +1,6 @@
 ---
 name: windows-application-branding
-version: 0.1.0
+version: 0.2.0
 description: >
   Turn a source image into a complete, correct set of Windows
   application branding assets — multi-resolution .ico, Windows Store
@@ -27,10 +27,16 @@ an existing image into a spec-correct Windows asset set.
 ## Prerequisites
 
 - Python 3.9+ available in your execution environment.
-- `pip install -r scripts/requirements.txt` (installs `Pillow`).
-- A source raster image (PNG or JPEG), ideally square and at least
-  512×512px, with a transparent background if the app icon should not
-  have a background fill.
+- `pip install -r scripts/requirements.txt` (installs `Pillow`). For
+  SVG sources, install `scripts/requirements-svg.txt` instead.
+- A source image: PNG/JPEG (ideally square, ≥512×512px, transparent
+  background if the icon shouldn't have a fill), **or** an SVG.
+  SVG support is best-effort and requires `cairosvg` plus the native
+  Cairo library — see
+  [ADR-003](../docs/adr/ADR-003-svg-rasterization-library.md). If SVG
+  rasterization fails in your environment, rasterize to a large PNG
+  yourself first (this is the reliable fallback) and use that as the
+  source instead.
 
 ## How to use it
 

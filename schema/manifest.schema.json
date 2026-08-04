@@ -25,7 +25,14 @@
         "image": {
           "type": "string",
           "minLength": 1,
-          "description": "Path to a single raster source image (PNG/JPEG), relative to the manifest file."
+          "description": "Path to a single source image (PNG/JPEG, or SVG), relative to the manifest file."
+        },
+        "svgRenderSize": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 4096,
+          "default": 1024,
+          "description": "Square size (px) to rasterize an SVG source at before generating targets. Ignored for raster sources."
         }
       }
     },

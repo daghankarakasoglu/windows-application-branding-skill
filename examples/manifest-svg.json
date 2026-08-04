@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "appName": "ExampleAppSvg",
+  "source": { "image": "input/logo.svg", "svgRenderSize": 1024 },
+  "targets": ["ico", "store-tiles", "favicon"]
+}

@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "appName": "MyDesktopApp",
+  "source": { "image": "../input/logo.png" },
+  "targets": ["ico"],
+  "options": { "background": "transparent", "padding": 0 }
+}

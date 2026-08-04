@@ -20,6 +20,7 @@ from PIL import Image
 SCHEMA_VERSION = 1
 VALID_TARGETS = {"ico", "store-tiles", "favicon"}
 RECOMMENDED_MIN_SIZE = 512
+DEFAULT_SVG_RENDER_SIZE = 1024
 
 ICO_SIZES = [16, 32, 48, 256]
 STORE_TILE_SIZES = [44, 71, 150, 310]
@@ -27,11 +28,26 @@ FAVICON_SIZES = [16, 32, 48]
 
 
 class ManifestError(ValueError):
-    pass
+    """A user-fixable input problem: bad manifest, missing/unreadable source file.
+
+    `field` is a JSON-pointer-ish path (e.g. "source.image", "targets[0]")
+    identifying what to fix, so callers can surface actionable errors
+    instead of a bare message.
+    """
+
+    def __init__(self, message: str, field: str | None = None) -> None:
+        super().__init__(message)
+        self.field = field
+
+    def to_dict(self) -> dict:
+        d = {"error": str(self)}
+        if self.field:
+            d["field"] = self.field
+        return d
 
 
-def fail(message: str) -> "NoReturn":
-    print(json.dumps({"error": message}), file=sys.stderr)
+def fail(message: str, field: str | None = None) -> "NoReturn":
+    print(json.dumps(ManifestError(message, field).to_dict()), file=sys.stderr)
     sys.exit(1)
 
 
@@ -39,12 +55,12 @@ def load_manifest(manifest_path: Path) -> dict:
     try:
         raw = manifest_path.read_text(encoding="utf-8")
     except OSError as exc:
-        raise ManifestError(f"cannot read manifest '{manifest_path}': {exc}") from exc
+        raise ManifestError(f"cannot read manifest '{manifest_path}': {exc}", field="$") from exc
 
     try:
         manifest = json.loads(raw)
     except json.JSONDecodeError as exc:
-        raise ManifestError(f"manifest is not valid JSON: {exc}") from exc
+        raise ManifestError(f"manifest is not valid JSON: {exc}", field="$") from exc
 
     validate_manifest(manifest)
     return manifest
@@ -52,56 +68,117 @@ def load_manifest(manifest_path: Path) -> dict:
 
 def validate_manifest(manifest: dict) -> None:
     if not isinstance(manifest, dict):
-        raise ManifestError("manifest root must be a JSON object")
+        raise ManifestError("manifest root must be a JSON object", field="$")
 
     if manifest.get("schemaVersion") != SCHEMA_VERSION:
         raise ManifestError(
             f"unsupported schemaVersion {manifest.get('schemaVersion')!r}; "
-            f"expected {SCHEMA_VERSION}"
+            f"expected {SCHEMA_VERSION}",
+            field="schemaVersion",
         )
 
     app_name = manifest.get("appName")
     if not isinstance(app_name, str) or not app_name.strip():
-        raise ManifestError("appName is required and must be a non-empty string")
+        raise ManifestError(
+            "appName is required and must be a non-empty string", field="appName"
+        )
 
     source = manifest.get("source")
     if not isinstance(source, dict) or not isinstance(source.get("image"), str):
-        raise ManifestError("source.image is required and must be a string path")
+        raise ManifestError(
+            "source.image is required and must be a string path", field="source.image"
+        )
+
+    svg_render_size = source.get("svgRenderSize", DEFAULT_SVG_RENDER_SIZE)
+    if not isinstance(svg_render_size, int) or not (64 <= svg_render_size <= 4096):
+        raise ManifestError(
+            "source.svgRenderSize must be an integer between 64 and 4096",
+            field="source.svgRenderSize",
+        )
 
     targets = manifest.get("targets")
     if not isinstance(targets, list) or not targets:
-        raise ManifestError("targets is required and must be a non-empty array")
+        raise ManifestError(
+            "targets is required and must be a non-empty array", field="targets"
+        )
 
     unknown = sorted(set(targets) - VALID_TARGETS)
     if unknown:
         raise ManifestError(
-            f"unknown target(s) {unknown}; valid targets are {sorted(VALID_TARGETS)}"
+            f"unknown target(s) {unknown}; valid targets are {sorted(VALID_TARGETS)}",
+            field="targets",
         )
 
     options = manifest.get("options", {})
     if not isinstance(options, dict):
-        raise ManifestError("options must be an object if present")
+        raise ManifestError("options must be an object if present", field="options")
 
     padding = options.get("padding", 0)
     if not isinstance(padding, (int, float)) or not (0 <= padding <= 0.4):
-        raise ManifestError("options.padding must be a number between 0 and 0.4")
+        raise ManifestError(
+            "options.padding must be a number between 0 and 0.4", field="options.padding"
+        )
+
+
+def rasterize_svg(image_path: Path, render_size: int) -> Image.Image:
+    try:
+        import cairosvg
+    except ImportError as exc:
+        raise ManifestError(
+            "source image is an SVG but cairosvg is not installed; "
+            "run: pip install -r scripts/requirements-svg.txt",
+            field="source.image",
+        ) from exc
+
+    import io
+
+    try:
+        png_bytes = cairosvg.svg2png(
+            url=str(image_path), output_width=render_size, output_height=render_size
+        )
+    except OSError as exc:
+        # cairosvg imports fine but the native Cairo shared library isn't
+        # found at runtime — see docs/adr/ADR-003-svg-rasterization-library.md
+        raise ManifestError(
+            "cairosvg is installed but the native Cairo library could not be "
+            "loaded; install it via your OS package manager (e.g. libcairo2 "
+            f"on Linux, 'brew install cairo' on macOS). Original error: {exc}",
+            field="source.image",
+        ) from exc
+    except Exception as exc:
+        raise ManifestError(
+            f"could not rasterize SVG source '{image_path}': {exc}",
+            field="source.image",
+        ) from exc
+
+    return Image.open(io.BytesIO(png_bytes))
 
 
 def load_source_image(manifest_path: Path, manifest: dict, warnings: list) -> Image.Image:
     image_path = (manifest_path.parent / manifest["source"]["image"]).resolve()
     if not image_path.is_file():
-        raise ManifestError(f"source image not found: {image_path}")
+        raise ManifestError(f"source image not found: {image_path}", field="source.image")
+
+    is_svg = image_path.suffix.lower() == ".svg"
 
     try:
-        img = Image.open(image_path)
-        img.load()
+        if is_svg:
+            render_size = manifest["source"].get("svgRenderSize", DEFAULT_SVG_RENDER_SIZE)
+            img = rasterize_svg(image_path, render_size)
+        else:
+            img = Image.open(image_path)
+            img.load()
+    except ManifestError:
+        raise
     except Exception as exc:  # Pillow raises various exceptions for bad images
-        raise ManifestError(f"could not read source image '{image_path}': {exc}") from exc
+        raise ManifestError(
+            f"could not read source image '{image_path}': {exc}", field="source.image"
+        ) from exc
 
     if img.mode != "RGBA":
         img = img.convert("RGBA")
 
-    if min(img.size) < RECOMMENDED_MIN_SIZE:
+    if not is_svg and min(img.size) < RECOMMENDED_MIN_SIZE:
         warnings.append(
             f"source image is {img.size[0]}x{img.size[1]}px; "
             f"{RECOMMENDED_MIN_SIZE}x{RECOMMENDED_MIN_SIZE}px or larger is recommended "
@@ -213,8 +290,8 @@ def main(argv: list[str]) -> int:
     try:
         report = run(manifest_path, output_dir)
     except ManifestError as exc:
-        fail(str(exc))
-        return 1  # unreachable, fail() exits
+        print(json.dumps(exc.to_dict()), file=sys.stderr)
+        return 1
 
     print(json.dumps(report, indent=2, ensure_ascii=False))
     return 0

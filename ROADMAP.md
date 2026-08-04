@@ -8,12 +8,14 @@
 - [x] `scripts/branding_gen.py` — ICO + Store tile + favicon generation
 - [ ] First tagged release, published to GitHub
 
-## v0.2 — Hardening
+## v0.2 — Hardening (shipped)
 
-- [ ] Automated tests covering every output category and edge sizes
-- [ ] SVG source support (not just raster)
-- [ ] Better validation errors surfaced back to the calling agent
-- [ ] Example manifests for common app types (desktop app, UWP, PWA)
+- [x] Automated tests covering every output category and edge sizes
+- [x] SVG source support (best-effort via cairosvg — see
+      [ADR-003](docs/adr/ADR-003-svg-rasterization-library.md))
+- [x] Structured validation errors with a `field` path, surfaced back
+      to the calling agent
+- [x] Example manifests for common app types (desktop app, UWP, PWA)
 
 ## v0.3 — Toolkit expansion
 
